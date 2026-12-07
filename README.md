@@ -10,20 +10,21 @@
 
 <br />
 
-<a href="https://brianperez22.github.io/2048-Petal/#tutorial">
+<a href="https://brianperez22.github.io/2048-Petal/tutorial/">
   <img src="assets/btn-tutorial.svg" alt="Ver tutorial" width="340" />
 </a>
 
 <br /><br />
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-2.0.0-F59E0B?style=flat-square)
-![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=white)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-3.0.0-F59E0B?style=flat-square)
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Pages](https://img.shields.io/badge/GitHub_Pages-activo-22C55E?style=flat-square&logo=github&logoColor=white)
 
 **El clásico 2048, pero con margaritas y girasoles.** 🌼🌻
-100 % front-end, sin backend y sin dependencias en tiempo de ejecución más allá de React.
+100 % front-end con Next.js, componentes de [React Bits](https://reactbits.dev) y puerto fijo **3048**.
 
 </div>
 
@@ -31,12 +32,14 @@
 
 ## ✨ Características
 
-- 🌼 Fichas florales con brillo de fusión y animaciones suaves.
-- 📖 **Tutorial interactivo** de 13 pasos con mini-tableros que enseñan la estrategia de la esquina.
+- 🌅 **Landing estilo paisaje**: título, qué es el juego y, al bajar, una partida de 2048 que se juega sola hasta florecer el 2048. Dos botones grandes: **Jugar** y **Tutorial**.
+- 🎮 **Pantalla de juego sin cajas**: textos y controles se funden con el fondo. Funciona en **vertical y horizontal** (el tablero siempre es el mayor cuadrado que cabe).
+- 📖 **Tutorial interactivo**: 10 pasos guiados donde juegas de verdad (mover, fusionar, esquina, solo ← → ↓, zigzag, florecer el 2048, deshacer, límite de deshacer y sonido).
 - ↩️ **Deshacer configurable** (0–10 movimientos) con slider.
 - 🔊 Sonidos de burbuja generados con Web Audio (sin archivos de audio).
-- 🏆 Récord personal e historial de partidas guardados en el navegador.
-- 📱 Responsive: teclado en PC y gestos de deslizar en móvil.
+- 🏆 Récord personal e historial de partidas guardados en el navegador (panel deslizable).
+- 📱 Teclado en PC y gestos de deslizar en móvil, en cualquier orientación.
+- ✨ Componentes de React Bits: Aurora, ClickSpark, BlurText, SplitText, ShinyText, GradientText, CountUp, FadeContent, Magnet y StarBorder.
 
 ## 🎮 Controles
 
@@ -45,70 +48,52 @@
 | Mover fichas | Flechas o `W` `A` `S` `D` | Deslizar el dedo |
 | Deshacer | `U` o `Ctrl + Z` | Botón **Deshacer** |
 | Sonido | `M` | Botón del altavoz |
-| Tutorial | Botón `?` | Botón `?` |
+| Tutorial | Botón **Tutorial** | Botón **Tutorial** |
 
-## 🌐 Jugar online (GitHub Pages)
+## 💻 Desarrollo (puerto 3048)
 
-👉 **https://brianperez22.github.io/2048-Petal/**
-
-El repo incluye el workflow `.github/workflows/deploy.yml`, que compila y publica el juego solo en cada `push` a `main`.
-
-<details>
-<summary><b>¿La página no carga? Activa Pages (solo la primera vez)</b></summary>
-
-**Opción A – recomendada (GitHub Actions)**
-1. Repo → **Settings** → **Pages**.
-2. En **Build and deployment → Source** elige **GitHub Actions**.
-3. Haz un push (o ve a **Actions → Deploy a GitHub Pages → Run workflow**).
-
-**Opción B – sin Actions**
-1. Repo → **Settings** → **Pages**.
-2. **Source: Deploy from a branch** → rama `main` → carpeta **`/docs`** → Save.
-
-Las dos funcionan porque `docs/index.html` ya viene compilado dentro del repo.
-
-</details>
-
-## 💻 Jugar en local, sin instalar nada
-
-Abre **`docs/index.html`** con doble clic. Es un único archivo con todo incluido (JS, CSS e íconos) y funciona sin internet y desde `file://`.
-
-## 🛠️ Desarrollo
-
-Requiere Node.js 18 o superior.
+Requiere Node.js 18.18 o superior.
 
 ```bash
 npm install
-npm run dev        # servidor local con recarga en caliente
-npm run build      # revisa tipos y regenera docs/index.html
+npm run dev        # http://localhost:3048 (recarga en caliente)
+npm run build      # compila para producción
+npm run start      # http://localhost:3048 (producción)
 npm run typecheck  # solo revisa tipos
 ```
 
-### 🚀 Publicar cambios
+## 🌐 GitHub Pages
+
+El workflow `.github/workflows/deploy.yml` compila el sitio como estático (`NEXT_EXPORT=1`, carpeta `out/`) y lo publica en cada `push` a `main`.
+En **Settings → Pages → Source** elige **GitHub Actions**.
+
+Para probar el export en local:
 
 ```bash
-./actualizar.sh "mensaje del commit"
+NEXT_EXPORT=1 npm run build   # genera out/
 ```
-
-El script instala dependencias, compila, hace commit y sube todo a `main`. Detalles en `./actualizar.sh --ayuda`.
 
 ## 🗂️ Estructura
 
 ```
 2048-Petal/
-├── actualizar.sh              # compila + commit + push
+├── next.config.mjs            # puerto/export estático/basePath
 ├── .github/workflows/         # deploy automático a GitHub Pages
 ├── assets/                    # banner y botones del README
-├── docs/index.html            # juego compilado (local + Pages)
 └── src/
-    ├── App.tsx                # Juego ⇄ Tutorial (ruteo por #hash)
-    ├── game/                  # lógica pura + reducer
-    ├── hooks/                 # useGame, useKeyboard, useSwipe, useHashView
-    ├── lib/                   # audio, favicon, storage, estilos de ficha
+    ├── app/                   # rutas: / (landing), /jugar, /tutorial
+    ├── game/                  # lógica pura, reducer, bot de la demo y contexto
+    ├── hooks/                 # useKeyboard, useSwipe, useDemoGame
+    ├── lib/                   # audio, storage, estilos de ficha
     └── components/
-        ├── tutorial/          # página de tutorial, slides y mini-tableros
-        └── ...                # Header, Board, TileView, paneles
+        ├── reactbits/         # componentes de React Bits (TS + Tailwind)
+        ├── landing/           # héroe, demo autojugada, botones
+        ├── game/              # pantalla de juego, historial, fin de partida
+        ├── tutorial/          # pasos interactivos
+        └── board/             # tablero y fichas (compartidos)
 ```
+
+React Bits es de David Haz y se usa bajo su licencia (MIT + Commons Clause): https://github.com/DavidHDev/react-bits
 
 ## 📜 Licencia
 

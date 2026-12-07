@@ -29,13 +29,18 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Next.js como sitio estático (carpeta out/). La ruta base es el nombre del repositorio.
       - run: npm run build
+        env:
+          NEXT_EXPORT: '1'
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: out
 
       - id: deployment
         uses: actions/deploy-pages@v4

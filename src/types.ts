@@ -9,6 +9,8 @@ export interface Tile {
 
 export type Board = (Tile | null)[][];
 
+export type TileMilestone = 512 | 1024 | 2048;
+
 export type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
 
 export interface GameRecord {

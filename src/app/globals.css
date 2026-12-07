@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --night: #0a0c13;
+}
+
+/* El color de fondo va SOLO en <html>: así el fondo animado (z-index negativo) queda visible encima. */
+html {
+  background-color: var(--night);
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Outfit Variable', system-ui, sans-serif;
+  color: #f8fafc;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(251, 191, 36, 0.35);
+}
+
+/* Slider fino y limpio (sin caja): solo una línea con un pétalo dorado como control */
+input[type='range'].petal-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+input[type='range'].petal-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+input[type='range'].petal-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #fbbf24 0%,
+    #fbbf24 var(--fill, 50%),
+    rgba(255, 255, 255, 0.16) var(--fill, 50%),
+    rgba(255, 255, 255, 0.16) 100%
+  );
+}
+input[type='range'].petal-range::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+input[type='range'].petal-range::-moz-range-progress {
+  height: 3px;
+  border-radius: 999px;
+  background: #fbbf24;
+}
+input[type='range'].petal-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9.5px;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 35% 35%, #fff7d6 0 18%, #fbbf24 20% 100%);
+  box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.18), 0 0 18px rgba(251, 191, 36, 0.6);
+}
+input[type='range'].petal-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 35% 35%, #fff7d6 0 18%, #fbbf24 20% 100%);
+  box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.18), 0 0 18px rgba(251, 191, 36, 0.6);
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.35);
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-bob,
+  .animate-nudge {
+    animation: none !important;
+  }
+}
+
+/* Tutorial: texto, escenario y pie se reorganizan según la orientación */
+.tut-grid {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'text' 'stage' 'foot';
+}
+.tut-text {
+  grid-area: text;
+}
+.tut-stage {
+  grid-area: stage;
+}
+.tut-foot {
+  grid-area: foot;
+}
+@media (orientation: landscape) {
+  .tut-grid {
+    grid-template-columns: minmax(15rem, 25rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: 'text stage' 'foot stage';
+    column-gap: 2rem;
+  }
+}
+
+.merge-petal {
+  animation: petal-fall var(--petal-duration) cubic-bezier(0.2, 0.55, 0.45, 1) both;
+}
+
+@keyframes demo-board-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  16% {
+    opacity: 0.95;
+  }
+  32% {
+    transform: translate(-50%, -50%)
+      translate(calc(var(--petal-drift) * 0.36), var(--petal-rise))
+      rotate(calc(var(--petal-spin) * 0.35));
+  }
+  65% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%)
+      translate(var(--petal-drift), var(--petal-drop))
+      rotate(var(--petal-spin));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .merge-petal {
+    transform: translate(-50%, -50%);
+    animation: petal-fade 250ms ease-out both;
+  }
+
+  .merge-petal:not(:first-child) {
+    visibility: hidden;
+  }
+}
+
+@keyframes petal-fade {
+  from { opacity: 0.85; }
+  to { opacity: 0; }
+}

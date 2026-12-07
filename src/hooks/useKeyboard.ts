@@ -18,8 +18,8 @@ const KEY_MAP: Record<string, Direction> = {
 
 interface KeyboardHandlers {
   onMove: (direction: Direction) => void;
-  onUndo: () => void;
-  onToggleSound: () => void;
+  onUndo?: () => void;
+  onToggleSound?: () => void;
 }
 
 export function useKeyboard({ onMove, onUndo, onToggleSound }: KeyboardHandlers, enabled = true): void {
@@ -27,10 +27,13 @@ export function useKeyboard({ onMove, onUndo, onToggleSound }: KeyboardHandlers,
     if (!enabled) return;
 
     const handler = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      // En el slider las flechas ajustan el valor: no las usamos para mover fichas.
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       // Ctrl/Cmd+Z = deshacer
       if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
-        onUndo();
+        onUndo?.();
         return;
       }
       // No interferir con otros atajos del navegador (Ctrl+S, Cmd+R, etc.)
@@ -38,12 +41,12 @@ export function useKeyboard({ onMove, onUndo, onToggleSound }: KeyboardHandlers,
 
       if (e.key === 'u' || e.key === 'U') {
         e.preventDefault();
-        onUndo();
+        onUndo?.();
         return;
       }
       if (e.key === 'm' || e.key === 'M') {
         e.preventDefault();
-        onToggleSound();
+        onToggleSound?.();
         return;
       }
 

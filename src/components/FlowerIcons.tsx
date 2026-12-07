@@ -2,9 +2,15 @@ interface IconProps {
   className?: string;
 }
 
+export const PetalSVG = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 32" fill="currentColor" aria-hidden="true">
+    <path d="M12 30C7 26 2 19 2 11a10 10 0 0 1 20 0c0 8-5 15-10 19Z" />
+  </svg>
+);
+
 /** Margarita con pétalos gruesos. El color de los pétalos viene de `text-*` (currentColor). */
 export const DaisyPetalSVG = ({ className = 'w-6 h-6 text-white' }: IconProps) => (
-  <svg className={`${className} filter drop-shadow-sm`} viewBox="0 0 100 100" fill="none">
+  <svg className={`${className} filter drop-shadow-sm`} viewBox="-5 -5 110 110" fill="none">
     <g fill="currentColor">
       <ellipse cx="50" cy="18" rx="14" ry="22" />
       <ellipse cx="50" cy="82" rx="14" ry="22" />
@@ -23,7 +29,7 @@ export const DaisyPetalSVG = ({ className = 'w-6 h-6 text-white' }: IconProps) =
 );
 
 export const SunflowerSVG = ({ className = 'w-6 h-6' }: IconProps) => (
-  <svg className={`${className} filter drop-shadow-sm`} viewBox="0 0 100 100" fill="none">
+  <svg className={`${className} filter drop-shadow-sm`} viewBox="-5 -5 110 110" fill="none">
     <g fill="#F59E0B">
       <ellipse cx="50" cy="16" rx="9" ry="20" />
       <ellipse cx="50" cy="84" rx="9" ry="20" />

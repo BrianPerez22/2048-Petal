@@ -1,7 +1,8 @@
-import type { Board, Direction, GameRecord } from '../types';
+import type { Board, Direction, GameRecord, TileMilestone } from '../types';
 import {
   addRandomTile,
   cloneBoard,
+  createEmptyBoard,
   createInitialBoard,
   getHighestTile,
   isGameOver,
@@ -11,6 +12,7 @@ import { loadBestScore, loadRecords } from '../lib/storage';
 
 export const MAX_UNDOS_LIMIT = 10;
 const MAX_RECORDS = 15;
+const MILESTONES: TileMilestone[] = [2048, 1024, 512];
 
 interface Snapshot {
   board: Board;
@@ -22,9 +24,12 @@ interface Snapshot {
 export interface SoundEvent {
   kind: 'move' | 'merge' | 'undo';
   seq: number;
+  milestone?: TileMilestone;
 }
 
 export interface GameState {
+  /** false hasta que el cliente carga récord, historial y crea el primer tablero (evita desajustes de hidratación). */
+  ready: boolean;
   board: Board;
   score: number;
   bestScore: number;
@@ -37,6 +42,7 @@ export interface GameState {
   records: GameRecord[];
   undoStack: Snapshot[];
   sound: SoundEvent | null;
+  highestAchieved: number;
 }
 
 export type GameAction =
@@ -45,21 +51,25 @@ export type GameAction =
   | { type: 'NEW_GAME' }
   | { type: 'SET_MAX_UNDOS'; value: number }
   | { type: 'TOGGLE_SOUND' }
-  | { type: 'DISMISS_WIN' };
+  | { type: 'DISMISS_WIN' }
+  | { type: 'HYDRATE' };
 
+/** Estado inicial seguro para el servidor: sin azar ni localStorage. */
 export const createInitialState = (): GameState => ({
-  board: createInitialBoard(),
+  ready: false,
+  board: createEmptyBoard(),
   score: 0,
-  bestScore: loadBestScore(),
+  bestScore: 0,
   maxUndos: MAX_UNDOS_LIMIT,
   undosRemaining: MAX_UNDOS_LIMIT,
   undoLimitLocked: false,
   soundEnabled: true,
   gameOver: false,
   gameWon: false,
-  records: loadRecords(),
+  records: [],
   undoStack: [],
   sound: null,
+  highestAchieved: 0,
 });
 
 const nextSound = (state: GameState, kind: SoundEvent['kind']): SoundEvent => ({
@@ -81,7 +91,18 @@ const makeRecord = (score: number, board: Board): GameRecord => ({
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
+    case 'HYDRATE':
+      if (state.ready) return state;
+      return {
+        ...state,
+        ready: true,
+        board: createInitialBoard(),
+        bestScore: loadBestScore(),
+        records: loadRecords(),
+      };
+
     case 'MOVE': {
+      if (!state.ready) return state;
       if (state.gameOver) return state;
 
       const result = moveBoard(state.board, action.direction);
@@ -90,6 +111,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const board = addRandomTile(result.board);
       const score = state.score + result.scoreGained;
       const gameOver = isGameOver(board);
+      const highest = getHighestTile(board);
+      const milestone = MILESTONES.find((value) => highest >= value && state.highestAchieved < value);
 
       return {
         ...state,
@@ -99,6 +122,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         undoLimitLocked: true,
         gameOver,
         gameWon: state.gameWon || result.reachedWin,
+        highestAchieved: Math.max(state.highestAchieved, highest),
         records: gameOver
           ? [makeRecord(score, board), ...state.records].slice(0, MAX_RECORDS)
           : state.records,
@@ -111,7 +135,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
             won: state.gameWon,
           },
         ],
-        sound: nextSound(state, result.merged ? 'merge' : 'move'),
+        sound: { ...nextSound(state, result.merged ? 'merge' : 'move'), milestone },
       };
     }
 
@@ -139,6 +163,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         gameWon: false,
         undoStack: [],
         undosRemaining: state.maxUndos,
+        highestAchieved: 0,
         undoLimitLocked: false,
       };
 

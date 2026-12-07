@@ -14,7 +14,7 @@ export const cloneBoard = (board: Board, resetFlags = false): Board =>
     )
   );
 
-export const addRandomTile = (board: Board): Board => {
+export const addRandomTile = (board: Board, random = Math.random): Board => {
   const emptyCells: { r: number; c: number }[] = [];
   for (let r = 0; r < GRID_SIZE; r++) {
     for (let c = 0; c < GRID_SIZE; c++) {
@@ -23,11 +23,11 @@ export const addRandomTile = (board: Board): Board => {
   }
   if (emptyCells.length === 0) return board;
 
-  const { r, c } = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+  const { r, c } = emptyCells[Math.floor(random() * emptyCells.length)];
   const next = cloneBoard(board);
   next[r][c] = {
     id: `tile-${Date.now()}-${Math.random()}`,
-    value: Math.random() < 0.9 ? 2 : 4,
+    value: random() < 0.9 ? 2 : 4,
     row: r,
     col: c,
     isNew: true,
@@ -130,3 +130,27 @@ export const moveBoard = (board: Board, direction: Direction): MoveResult => {
 
   return { board: next, moved, scoreGained, merged, reachedWin };
 };
+
+let seedCounter = 0;
+
+/** Crea un tablero a partir de una matriz de números (0 = vacío). Útil para escenas del tutorial y demos. */
+export const boardFromNumbers = (cells: number[][]): Board =>
+  cells.map((row, r) =>
+    row.map((value, c) =>
+      value
+        ? { id: `seed-${seedCounter++}-${r}${c}`, value, row: r, col: c, isNew: false }
+        : null
+    )
+  );
+
+export const boardToNumbers = (board: Board): number[][] =>
+  board.map((row) => row.map((t) => t?.value ?? 0));
+
+/** ¿Esta dirección mueve o fusiona algo? */
+export const canMove = (board: Board, direction: Direction): boolean =>
+  moveBoard(board, direction).moved;
+
+export const DIRECTIONS: Direction[] = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
+
+export const hasAnyMove = (board: Board, allowed: Direction[] = DIRECTIONS): boolean =>
+  allowed.some((d) => canMove(board, d));
