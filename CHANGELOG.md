@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.0.0
+
+### Nuevo
+- **Next.js 15 (App Router) en el puerto 3048**: `npm run dev` y `npm run start` abren `http://localhost:3048`. Rutas reales: `/`, `/jugar` y `/tutorial`.
+- **Landing estilo paisaje**: título, descripción, demo del 2048 jugando solo (con un bot que llega al 2048) y dos botones grandes: Jugar y Tutorial.
+- **Rediseño completo de la interfaz sin cajas innecesarias**: textos, puntajes y controles se funden con el fondo; el tablero escala con unidades `cqw` y se ve bien en pantalla vertical y horizontal.
+- **Tutorial interactivo** de 10 pasos jugables (mover, fusionar, esquina, solo ← → ↓, zigzag, florecer el 2048, deshacer, límite de deshacer, sonido y final) con flechas guía, avisos y progreso.
+- Componentes de React Bits: Aurora, ClickSpark, BlurText, SplitText, ShinyText, GradientText, CountUp, FadeContent, Magnet y StarBorder.
+- La partida se conserva al ir al tutorial y volver. El historial es un panel deslizable.
+
+### Cambios
+- Se reemplaza Vite por Next.js; Tailwind sigue en la v3. GitHub Pages se publica con export estático (`out/`).
+- Tipografías incluidas con `@fontsource` (Fraunces y Outfit), sin pedir nada a internet.
+- Se eliminan `docs/`, `index.html` y `vite.config.ts`.
+
 ## 2.0.0
 
 ### Nuevo
